@@ -1,0 +1,28 @@
+company: 之江实验室
+position: 算法工程师（研究实习）
+period: 2023.07 - 2025.06
+location: 杭州
+type: 研究实习（硕士在读期间）
+description: >-
+  参与西部高原无人车、自动驾驶越野挑战赛等 POC 项目，负责越野自动驾驶感知、
+  模型轻量化与 Nvidia Orin/Xavier 边缘部署。
+responsibilities: >-
+  零样本目标检测（SD 数据增强 + DAAM 自动标注）、可通行区域检测（SAM 微调）、
+  SAM/CNN 剪枝量化与边缘推理优化、轻量化平台 StarLight 开发。
+achievements:
+  - 高原场景零样本目标检测精度 40%→85%（Stable Diffusion 数据增强 + DAAM+BFS 标注优化）
+  - 可通行区域检测 ORFD 等野外数据集识别率 95%+（SAM + 特征融合微调）
+  - SAM 参数量 -80%，Orin 推理速度提升 10 倍，单次推理 <100ms，精度几乎无损（相关方法已申请发明专利）
+  - StarLight 轻量化平台（NNI + TensorRT）：YOLO/MobileNet 参数 -50%+、存储 -90%+，Xavier 推理提速约 20 倍
+skills:
+  - Stable Diffusion
+  - DAAM
+  - Segment Anything
+  - NNI
+  - TensorRT
+  - 剪枝量化
+  - Jetson Orin
+  - Jetson Xavier
+summary: >-
+  硕士期间两年边缘 AI 研究实习，建立「数据增强→自动标注→模型轻量化→边缘部署」的完整链路经验，
+  是后续端侧大模型量产工作与个人 VLA 部署项目的直接基础。

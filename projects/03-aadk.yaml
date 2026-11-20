@@ -33,15 +33,12 @@ technicalChallenges:
     solution: 设计ModelRunner抽象层,屏蔽Banma Cloud Platform和端侧推理引擎的差异
     impact: 实现云端/端侧模型无缝切换,支持混合部署
 results:
+  - metric: 新增 Agent 开发周期
+    value: 2 周 → 3 天
+    baseline: 注册即接入的插件化接口 + 开发指南
   - metric: 支持的Agent类型
     value: 5+
     baseline: VideoChat/ProactiveSpeech/ActiveVision/CarControl/Chitchat
-  - metric: 开发效率
-    value: 显著提升
-    baseline: 标准化开发流程
-  - metric: 代码复用率
-    value: 高
-    baseline: 模块化设计
 achievements:
   - 设计并实现模块化Agent架构,符合单一职责原则
   - 开发消息处理工作流: 消息接收 → 消息路由 → Agent内部处理 → 模型推理 → 结果处理

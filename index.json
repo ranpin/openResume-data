@@ -7,10 +7,12 @@
     "projects/02-byd-lora.yaml",
     "projects/03-aadk.yaml",
     "projects/04-multimodal-memory.yaml",
-    "projects/05-soc-build.yaml"
+    "projects/05-soc-build.yaml",
+    "projects/06-pi05-edge.yaml"
   ],
   "internships": [
-    "internships/01-banma.yaml"
+    "internships/01-banma.yaml",
+    "internships/02-zhijiang.yaml"
   ],
   "honors": [
     "honors.yaml"

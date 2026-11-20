@@ -1,0 +1,54 @@
+title: π0.5 VLA 边缘部署与闭环评测（pi05-edge）
+period: 2026.10 - 至今
+status: G4 收官，G5 进行中
+featured: true
+tags: [VLA, Jetson Orin, LIBERO, 闭环评测, roofline, 边缘部署]
+github: https://github.com/ranpin/pi05-edge
+demo: https://ranpin.github.io/pi05-edge/
+description: >-
+  把主流开源 VLA（π0.5，3B）部署到 Jetson Orin，在 LIBERO 主流基准跑出闭环成功率，
+  并对边缘实时性做性能解剖——定位「20Hz 实时与准确不可兼得」的物理边界与编排层权衡。
+businessContext: >-
+  VLA 是具身智能的主流策略范式，但边缘算力能否支撑其实时控制缺乏系统实测。
+  本项目不训练模型，聚焦仿真闭环评测 + 真实边缘硬件部署 + 延迟解剖，
+  回答「量化/减步/调度各能救回多少实时性、代价是什么」。
+yourRole: >-
+  独立完成：环境构建（jetson-containers）、跨机 client/server 桥接、闭环评测协议核实与复现、
+  延迟分解、roofline 分析、prefetch/DVFS 对照实验、统计功效补强、demo 页与论文式报告。
+abstract: >-
+  π0.5 在 Orin 上 LIBERO 闭环成功率 99%（100ep 校准 ≈ 官方 98.8）；延迟分解 prefix 占 71%；
+  roofline 实测 prefix compute-bound ⇒ weight-only INT4 零收益；GPU DVFS 间歇降频罚 ~16%；
+  async prefetch 观测陈旧致成功率 24/24→0/24（95% CI 互不重叠）——实时与准确不可兼得，
+  replan_steps 是纯编排权衡旋钮。
+technicalChallenges:
+  - challenge: 官方 eval 协议与实时性口径混淆
+    solution: 源码核实 control_freq=20Hz / replan_steps=5 / 同步阻塞无实时 pacing，分离 L1/L2/L3 三口径
+    impact: 「复现成功率」与「实时可行性」成为两条独立轴，避免口径混淆
+  - challenge: 推理延迟主导因素不明
+    solution: 分段 JIT profiling + 换独立变量（调用间隔）复测 + 并发采样 GPU 频率
+    impact: 定位 prefix 71%（SigLIP ~100ms + Gemma 2B prefill ~210ms）与 DVFS 双峰振荡（306↔1300MHz）
+  - challenge: async prefetch 能否救回实时性
+    solution: 同 task/seed/初始状态 sync vs prefetch 对照，n=6→24 补统计功效
+    impact: sync 24/24 vs prefetch 0/24（CI 互不重叠）——陈旧 obs 墙比 DVFS 更狠
+results:
+  - metric: LIBERO 闭环成功率（libero_spatial）
+    value: 99%（100ep 校准）
+    baseline: 官方报告 98.8
+  - metric: 端到端推理延迟 L1
+    value: boosted ~490-504ms / DVFS-throttled ~570-587ms
+    baseline: 20Hz 控制预算 250ms（replan=5）
+  - metric: prefetch 墙
+    value: sync 24/24 vs prefetch 0/24
+    baseline: 95% Clopper-Pearson CI 互不重叠
+achievements:
+  - G2 官方复跑 + G3 跨机桥接闭环 + G4 延迟分解/quality 轴/roofline 全收官
+  - 排除 weight-only INT4 路线（compute-bound 实测依据），为 G5 prefix 压缩定位靶子
+  - demo 页上线（rollout 视频 + 三线表 + 动态 SVG 管线图），论文式 REPORT/METHODOLOGY/PROBLEMS
+interviewHighlights:
+  - 「撞墙-测量-诚实结论」完整样本：两堵墙都有对照实验与置信区间
+  - 编排层视角：replan_steps/num_steps 是零模型改动的部署旋钮
+  - 诚实边界：仿真闭环 + 真实边缘硬件，无物理机器人、无训练创新
+discussionTopics:
+  - VLA 边缘实时性的根本权衡（延迟 vs 观测新鲜度）
+  - roofline 如何指导量化路线取舍
+  - 官方 benchmark 协议里隐藏的工程假设

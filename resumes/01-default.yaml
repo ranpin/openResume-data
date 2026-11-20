@@ -1,92 +1,110 @@
-label: 端侧大模型工程师
-target: 大模型 / AI Agent 工程方向
-updated: 2026-10
+label: 端侧 AI 系统 / 具身部署
+target: 端侧 AI 系统 / 具身智能部署 / AI Agent 工程方向
+updated: '2026-11'
 basics:
   name: Ranpin
-  title: 端侧大模型工程 / AI Agent 工程师
+  title: 端侧 AI 系统 / 具身智能部署工程师
   email: ranpinc@gmail.com
-  location: 杭州，中国
+  location: 北京 / 上海 / 杭州
   github: https://github.com/ranpin
+  website: https://ranpin.github.io
   avatar: R
   summary: >-
-    专注端侧大模型工程化与 AI Agent 系统开发的软件工程师，具备扎实的大模型推理优化、SDK 开发、多模态记忆系统等领域实践经验。擅长 C++/Python，熟悉 vLLM、QNN
-    等推理框架，主导多个车企端侧大模型项目的技术对接与交付。
+    端侧 AI Agent 系统 × 具身模型部署方向。车企座舱 Agent 框架核心开发（统一工具/技能接口、
+    多 LoRA 热切换、约束解码、抢占调度），具备高通 8x97 量产交付经验；业余完成 π0.5 VLA
+    在 Jetson Orin 的部署与 LIBERO 闭环评测，实测揭示边缘实时性两堵墙（DVFS 降频、prefetch
+    观测陈旧）。全部个人项目公开可复现，在线 demo 见作品集。
 education:
-  - school: 待填写（学校名称）
-    college: 待填写（学院）
-    degree: 待填写（学历）
-    major: 待填写（专业）
-    period: 待填写（起止时间）
+  - school: 中国科学院大学
+    college: 中科院计算所
+    degree: 硕士
+    major: 计算机技术
+    period: 2022 - 2025
+  - school: 武汉工程大学
+    degree: 本科
+    major: 智能科学与技术
+    period: 2017 - 2021
 work:
-  - company: Banma Network（斑马智行）
-    position: 大模型工程框架工程师
+  - company: 斑马智行（阿里巴巴）
+    position: 算法工程师
     period: 2025.07 - 至今
     location: 杭州
     highlights:
-      - 主导端侧大模型 SDK 架构设计与开发，负责性能优化与实车部署联调
-      - 成功交付 Lantu 汽车大模型项目，覆盖遗留物检测、遗留儿童识别、衣着识别、舱外问答等场景
-      - 完成 BYD AADK 定制化开发，实现多 LoRA 动态切换机制
-      - 建立 AADK 框架，支持多种 Agent 场景快速开发，沉淀开发指南与 API 文档
-      - 通过模型替换、图像预处理优化等手段累计提升推理速度数百毫秒，解决 TPS 持续下降问题
+      - 负责端侧 Harness 框架研发、座舱 Agent 实现，以及车机设备上的模型部署与优化
+    projects:
+      - name: 语音基座大模型框架研发（高通 8397 量产项目）
+        role: 框架研发 / 部署优化
+        period: 2025.07 - 至今
+        tech: [C++, Python, QNN, LoRA, 约束解码]
+        highlights:
+          - Harness 框架研发：支持多 LoRA 加载、多 ViT 切换、Deepstack 适配、低功耗 STR 优化；抢占式调度与多 LoRA 热切换支撑多场景并发，新场景 Agent 接入周期 **2 周→3 天**
+          - 多推理后端集成：适配 QNN、AI-Service 后端，统一模型服务接口，支持多种业务灵活调用
+          - Agent 业务实现：基于 Qwen3-omni-4B 实现舱内遗留检测、衣着识别、舱外视觉问答等端侧应用，**7 项业务平均识别率超 95%**，全部符合验收要求
+          - 端侧优化与部署：量化 + 前缀缓存使端到端推理速度**提升 3 倍**，约束解码提升输出可靠性；**TTFT<300ms、端到端单次推理<700ms、平均 TPS>80**，5 项性能指标全部符合验收要求
+          - 闭环测试与 RSI 迭代：开发 SDK/APK 集成业务，对接云端测试平台，日志导出分析 + 闭环测试收集性能与效果指标驱动迭代
+internships:
+  - company: 之江实验室
+    position: 算法工程师（研究实习）
+    period: 2023.07 - 2025.06
+    location: 杭州
+    highlights:
+      - 参与西部高原无人车、自动驾驶越野挑战赛等 POC 项目，负责越野自动驾驶感知、模型轻量化与边缘部署
+    projects:
+      - name: 西部高原无人车自动驾驶感知研究（Nvidia Orin POC）
+        role: 感知 / 轻量化
+        period: 2023.07 - 2025.06
+        tech: [Stable Diffusion, DAAM, SAM, TensorRT, Orin]
+        highlights:
+          - 零样本目标检测：Stable Diffusion 数据增强 +「图片生成+自动化标注」Pipeline，DAAM+BFS 优化多目标标注，高原场景精度 **40%→85%**
+          - 可通行区域检测：SAM + 特征融合与微调，ORFD 等野外数据集识别率 **95%+**
+          - 推理优化与部署：SAM 参数量 **-80%**，Orin 推理速度**提升 10 倍**，单次推理 **<100ms**，精度几乎无损（相关方法已申请发明专利）
+      - name: 资源受限无人系统的 CNN 轻量化软件应用（Nvidia Xavier POC）
+        role: 轻量化平台开发
+        period: 2023.07 - 2025.06
+        tech: [NNI, TensorRT, 剪枝, 量化]
+        link: https://github.com/ICT-ANS/StarLight
+        highlights:
+          - 实现模型轻量化平台 StarLight，集成剪枝量化方法与数据回放模块
+          - YOLO、MobileNet 等模型参数 **-50%+**、存储 **-90%+**，精度接近无损，Xavier 推理速度**提升约 20 倍**
 projects:
+  - name: π0.5 VLA 边缘部署与闭环评测（pi05-edge · 个人项目）
+    role: 独立完成
+    period: '2026.10 - 至今'
+    tech: [VLA, Jetson Orin, LIBERO, roofline, 闭环评测]
+    link: https://github.com/ranpin/pi05-edge
+    highlights:
+      - 3B VLA（π0.5）部署 Jetson Orin，LIBERO 闭环成功率 **99%**（100ep 校准 ≈ 官方 98.8），跨机 client/server 桥接
+      - 延迟分解定位 prefix 占 **71%**；roofline 实测 compute-bound ⇒ weight-only INT4 零收益，排除一条流行优化路径
+      - 实测两堵墙：GPU DVFS 间歇降频罚 ~16%；async prefetch 观测陈旧致成功率 **24/24→0/24**（95% CI 互不重叠）⇒「20Hz 实时与准确不可兼得」的部署边界与编排层（replan_steps）权衡
   - name: 视觉扩散策略的压缩与边缘部署（HomeBot-WM · 个人项目）
     role: 独立完成
     period: '2026.10'
-    tech:
-      - PyTorch
-      - ONNX
-      - TensorRT
-      - INT8 量化
-      - Jetson Orin
+    tech: [PyTorch, ONNX, TensorRT, INT8 量化, Jetson Orin]
+    link: https://github.com/ranpin/homebot-wm
     highlights:
       - 单张 8GB RTX 3070 从零训练 262M 视觉扩散策略（Diffusion Policy，image Push-T），DDPM-100 达 87.6%
-      - 打通「ONNX 拆分导出（FP32 parity 1.4e-6）→ INT8 静态量化（模型 ~4× 压缩）→ DDIM 减步 → TensorRT」压缩链并部署到 Jetson AGX Orin
-      - Orin 全墙钟实测：DDIM-16 FP16 12Hz / INT8 18Hz；确认 DDIM 为唯一可行减步采样器（DDPM 抽稀即崩溃，两种子复现）
-      - 闭环精度实测 TRT 原生 INT8 较 FP16 掉 ~0.12（6 噪声种子配对，p<0.001），据此给出速度↔精度部署权衡；公开仓库 + 在线报告 + demo 视频全程可复现
-  - name: Lantu 基座大模型 SDK 开发与联调
-    role: SDK 开发负责人
-    period: 2026.03 - 2026.04
-    tech:
-      - C++
-      - Python
-      - vLLM
-      - QNN
-      - GenAI SDK
-    highlights:
-      - 设计分层 SDK 架构（SDK 层 / 推理层 / 预处理层 / 后处理层），提供统一 C++ 接口与数据 dump 能力
-      - 排查显存泄漏、修复图像缓存未释放问题，将 TPS 从异常的 6 恢复到稳定 40
-      - 通过模型替换与预处理并行化，舱内端到端耗时优化至 ~4s，遗留物场景正确率从 5/12 提升到 12/18
-  - name: BYD AADK 定制化开发
-    role: 端侧框架开发
-    period: 2026
-    tech:
-      - C++
-      - LoRA
-      - AADK
-    highlights:
-      - 实现多 LoRA 动态切换机制，支持单基座模型下多任务快速切换
-      - 与算法、量化、测试、车企多团队协作完成定制化交付
-  - name: AADK Agent 开发框架
-    role: 框架设计与开发
-    period: 2025 - 2026
-    tech:
-      - C++
-      - Python
-      - Agent
-    highlights:
-      - 设计模块化系统与消息路由机制，支持多种 Agent 场景快速开发
-      - 编写开发指南与 API 文档，降低团队接入成本
+      - 打通「ONNX 拆分导出（FP32 parity 1.4e-6）→ INT8 静态量化（~4× 压缩）→ DDIM 减步 → TensorRT」压缩链并部署 Jetson AGX Orin：DDIM-16 FP16 12Hz / INT8 18Hz
+      - 闭环精度实测 TRT INT8 较 FP16 掉 ~0.12（6 噪声种子配对，p<0.001），给出速度↔精度部署权衡；公开仓库 + 在线报告 + demo 视频全程可复现
 skills: |-
-  **编程语言**：C++、Python
-  **推理 / 框架**：vLLM、QNN、GenAI SDK、AADK、LoRA
-  **领域**：端侧大模型、AI Agent、性能优化、多模态记忆
+  **端侧部署**：高通 8x97 / Nvidia Orin 量产经验，APK/SDK 构建部署，DSP/NPU 调试
+  **Agent 系统**：端侧 Harness 框架、意图识别、任务调度、工具调用、Memory、Skill、MCP
+  **推理优化**：蒸馏量化、剪枝、低秩分解、高效注意力、投机采样、前缀缓存
+  **轻量化工具**：TensorRT、Torch Pruning、NNI、PyTorch Profiler、Nsight
+  **具身模型**：VLA（π0.5）边缘部署、LIBERO 仿真闭环评测、延迟分解与 roofline 分析
+  **专利**：发明专利 ×2——SAM 内存高效注意力优化（2024 已受理）；农作物种植推荐信息处理（2023 已公开）
 awards:
-  - title: Lantu 项目成功交付
-    issuer: Banma Network
-    date: '2026'
-  - title: BYD 项目技术突破
-    issuer: Banma Network
-    date: '2026'
-  - title: AADK 框架正式发布
-    issuer: Banma Network
-    date: '2026'
+  - title: 全国数字媒体科创赛国家一等奖
+    date: 本科期间
+  - title: 华为杯智能设计大赛国家三等奖 / 全国大学生数学竞赛国家三等奖
+    date: 本科期间
+  - title: 国科大三好学生（前 10%）/ 新生奖学金（前 5%）/ 学业奖学金
+    date: 硕士期间
+sections:
+  - key: summary
+  - key: education
+  - key: work
+  - key: internships
+  - key: projects
+    title: 个人项目
+  - key: skills
+  - key: awards
