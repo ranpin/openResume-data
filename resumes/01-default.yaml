@@ -11,8 +11,8 @@ basics:
   avatar: R
   summary: >-
     端侧 AI Agent 系统 × 具身模型部署方向。车企座舱 Agent 框架核心开发（统一工具/技能接口、
-    多 LoRA 热切换、约束解码、抢占调度），具备高通 8x97 量产交付经验；业余完成 π0.5 VLA
-    在 Jetson Orin 的部署与 LIBERO 闭环评测，实测揭示边缘部署的两类实时性瓶颈（GPU 降频、异步预取观测陈旧）。全部个人项目公开可复现，在线 demo 见作品集。
+    多 LoRA 热切换、约束解码、抢占调度），具备高通 8x97 量产交付经验；独立完成 π0.5 VLA
+    在 Jetson Orin 的部署与 LIBERO 闭环评测（成功率 99%），并做推理加速与部署选型分析。全部个人项目公开可复现，在线 demo 见作品集。
 education:
   - school: 中国科学院大学
     college: 中科院计算所
@@ -72,18 +72,18 @@ projects:
     tech: [VLA, Jetson Orin, LIBERO, roofline, 闭环评测]
     link: https://github.com/ranpin/pi05-edge
     highlights:
-      - 负责将主流开源 VLA 模型 π0.5（3B）部署到 Jetson Orin，搭建跨机 client/server 推理桥接，在 LIBERO 基准上复现闭环任务成功率 **99%**（100 episode 校准，官方报告值 98.8%）
-      - 负责边缘推理的性能解剖：分段延迟测量定位视觉-语言前缀阶段占推理耗时 **71%**，结合 roofline 分析确认该阶段为算力受限，证明 weight-only INT4 量化无收益，据此排除一条主流优化路径
-      - 负责实时性调度方案的对照实验：同步与异步预取各 24 轮，异步预取因观测陈旧致成功率由 **100% 降至 0%**（置信区间互不重叠）；实测 GPU 空闲降频（DVFS）引入约 16% 额外延迟，给出「20Hz 实时控制与精度不可兼得」的部署边界与重规划频率权衡方案
+      - 负责 VLA 模型 π0.5（3B）在 Jetson Orin 的部署与闭环评测：搭建跨机 client/server 推理服务与评测管线，在 LIBERO 基准复现任务成功率 **99%**，与官方报告持平，全流程开源可复现
+      - 负责推理加速优化：通过分段延迟测量与 roofline 分析定位主要耗时瓶颈，将扩散采样步数由 10 减至 1，单次推理耗时**降低约 20%**，闭环成功率无可测下降，形成低延迟部署配置
+      - 负责实时性调度方案评估：通过同步/异步执行对照实验与 GPU 运行状态实测，建立边缘 VLA 的延迟-精度权衡模型，给出控制频率与重规划策略的部署选型准则
   - name: 视觉扩散策略的压缩与边缘部署（HomeBot-WM · 个人项目）
     role: 独立完成
     period: '2026.10'
     tech: [PyTorch, ONNX, TensorRT, INT8 量化, Jetson Orin]
     link: https://github.com/ranpin/homebot-wm
     highlights:
-      - 在单张 8GB RTX 3070 上从零训练 262M 参数的视觉扩散策略（Diffusion Policy），Push-T 任务成功率达 **87.6%**
-      - 打通「ONNX 拆分导出 → INT8 静态量化 → DDIM 减步采样 → TensorRT」压缩链并部署 Jetson Orin，模型压缩约 4 倍，推理速度 **FP16 12Hz / INT8 18Hz**
-      - 通过闭环精度评测（6 噪声种子配对，p<0.001）量化 INT8 相对 FP16 约 0.12 的成功率代价，给出速度-精度部署权衡；全程公开可复现，附在线报告与 demo 视频
+      - 负责视觉扩散策略（Diffusion Policy，262M）的训练与边缘部署：单张 8GB RTX 3070 完成训练，Push-T 任务成功率达 **87.6%**
+      - 打通「ONNX 导出 → INT8 量化 → 减步采样 → TensorRT」压缩链并部署 Jetson Orin，模型压缩约 4 倍，推理速度由 **FP16 12Hz 提升至 INT8 18Hz**
+      - 建立量化模型的闭环精度评测方法（多噪声种子配对检验），为 FP16/INT8 两档部署配置给出速度-精度取舍依据；报告与 demo 开源可复现
 skills: |-
   **端侧部署**：高通 8x97 / Nvidia Orin 量产经验，APK/SDK 构建部署，DSP/NPU 调试
   **Agent 系统**：端侧 Harness 框架、意图识别、任务调度、工具调用、Memory、Skill、MCP
