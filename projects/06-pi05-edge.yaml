@@ -1,54 +1,77 @@
-title: π0.5 VLA 边缘部署与闭环评测（pi05-edge）
-period: 2026.10 - 至今
-status: G4 收官，G5 进行中
+title: π0.5 VLA 边缘部署与实时性解剖（pi05-edge）
+period: 2026.10 - 2026.11
+status: G5 收官（部署 + 加速 + 量化/缓存取舍评测 + 技术报告）
 featured: true
-tags: [VLA, Jetson Orin, LIBERO, 闭环评测, roofline, 边缘部署]
+tags: [VLA, Jetson Orin, LIBERO, INT8 量化, 闭环评测, roofline, 边缘部署]
 github: https://github.com/ranpin/pi05-edge
 demo: https://ranpin.github.io/pi05-edge/
 description: >-
   把主流开源 VLA（π0.5，3B）部署到 Jetson Orin，在 LIBERO 主流基准跑出闭环成功率，
-  并对边缘实时性做性能解剖——定位「20Hz 实时与准确不可兼得」的物理边界与编排层权衡。
+  并把推理加速 3.8 倍（INT8 量化 + 算子融合），进一步用同口径闭环实验建立
+  「延迟-成功率」前沿与部署选型准则。
 businessContext: >-
-  VLA 是具身智能的主流策略范式，但边缘算力能否支撑其实时控制缺乏系统实测。
-  本项目不训练模型，聚焦仿真闭环评测 + 真实边缘硬件部署 + 延迟解剖，
-  回答「量化/减步/调度各能救回多少实时性、代价是什么」。
+  VLA 是具身智能的主流策略范式，但边缘算力能否支撑实时控制缺乏系统实测。
+  本项目不训练模型，聚焦仿真闭环评测、真实边缘硬件部署、推理加速与调度/精度的权衡量化，
+  回答「量化、缓存、调度各能省多少延迟、代价是什么」。
 yourRole: >-
   独立完成：环境构建（jetson-containers）、跨机 client/server 桥接、闭环评测协议核实与复现、
-  延迟分解、roofline 分析、prefetch/DVFS 对照实验、统计功效补强、demo 页与论文式报告。
+  延迟分解与 roofline 分析、INT8 量化路径复现（含 32GB 机器上的低内存权重转换）、
+  量化精度归因、四类加速方案的同口径闭环对比、demo 页与论文式技术报告。
 abstract: >-
-  π0.5 在 Orin 上 LIBERO 闭环成功率 99%（100ep 校准 ≈ 官方 98.8）；延迟分解 prefix 占 71%；
-  roofline 实测 prefix compute-bound ⇒ weight-only INT4 零收益；GPU DVFS 间歇降频罚 ~16%；
-  async prefetch 观测陈旧致成功率 24/24→0/24（95% CI 互不重叠）——实时与准确不可兼得，
-  replan_steps 是纯编排权衡旋钮。
+  π0.5 在 Orin 上 LIBERO 闭环成功率 99%（100 轮，官方报告 98.8）；
+  延迟分解显示视觉-语言前缀占 71%，roofline 判定其受算力而非带宽限制，据此预判
+  「只有 8 位整数量化能压动前缀」——实测 INT8 推理 128.6ms、相对 BF16 加速 1.39 倍，
+  与预测的 1.37 倍一致。在官方 20Hz/每 5 步重规划协议（250ms 预算）下，稳态单次推理 207.5ms、
+  闭环成功率 100%（20 轮）；每 10 步重规划时占空比降至 56%。同口径对比缓存、量化、视觉池化三类
+  加速：延迟压到约 140-200ms 时，敏感任务成功率由 100% 降至 75-80%，据此形成「量化/缓存只适合
+  容错场景、保精度调速优先调度层」的部署准则。
 technicalChallenges:
   - challenge: 官方 eval 协议与实时性口径混淆
     solution: 源码核实 control_freq=20Hz / replan_steps=5 / 同步阻塞无实时 pacing，分离 L1/L2/L3 三口径
     impact: 「复现成功率」与「实时可行性」成为两条独立轴，避免口径混淆
   - challenge: 推理延迟主导因素不明
     solution: 分段 JIT profiling + 换独立变量（调用间隔）复测 + 并发采样 GPU 频率
-    impact: 定位 prefix 71%（SigLIP ~100ms + Gemma 2B prefill ~210ms）与 DVFS 双峰振荡（306↔1300MHz）
-  - challenge: async prefetch 能否救回实时性
-    solution: 同 task/seed/初始状态 sync vs prefetch 对照，n=6→24 补统计功效
-    impact: sync 24/24 vs prefetch 0/24（CI 互不重叠）——陈旧 obs 墙比 DVFS 更狠
+    impact: 定位前缀 71%（SigLIP ~100ms + Gemma 2B prefill ~210ms）与 DVFS 频率双峰（306↔1300MHz）
+  - challenge: 闭环延迟均值被空闲冷启动污染
+    solution: 固定观测走网络微基准 + 三次进程复测 + 空闲保活对照
+    impact: 分离出「连续、稳态、含集间静默」三档口径；稳态 207.5ms 与含静默 274ms 的差异全部来自评估器每集重置的 2-3 秒空闲
+  - challenge: INT8 掉精度的归因（校准数据太少/选错？）
+    solution: 读量化框架源码 + 换校准帧/校准量逐位对拍 + 模块级消融
+    impact: 证明精度损失来自固有量化误差而非校准（校准集 24 帧与 190 帧输出完全一致），省去无效调参；量化误差集中在抓取类敏感任务（成功率 100%→75%），粗定位任务不受影响
+  - challenge: 32GB 机器上 6.7GB 权重格式转换内存不足
+    solution: 分片式低内存转换（弱化精度恢复 + 跳过完整模型构建 + 直写权重）
+    impact: 峰值内存由约 30GB 降到 22GB，转换在 32GB 设备上成功
 results:
   - metric: LIBERO 闭环成功率（libero_spatial）
-    value: 99%（100ep 校准）
+    value: 99%（100 轮校准）
     baseline: 官方报告 98.8
-  - metric: 端到端推理延迟 L1
-    value: boosted ~490-504ms / DVFS-throttled ~570-587ms
-    baseline: 20Hz 控制预算 250ms（replan=5）
-  - metric: prefetch 墙
-    value: sync 24/24 vs prefetch 0/24
-    baseline: 95% Clopper-Pearson CI 互不重叠
+  - metric: 单次推理延迟（连续推理口径）
+    value: 128.6ms（INT8）/ 178.8ms（BF16）
+    baseline: 原始实现 487.7ms（加速 3.8 倍）
+  - metric: 量化加速比预测 vs 实测
+    value: 预测 1.37 倍 / 实测 1.39 倍
+    baseline: roofline（设备实测峰值算力）
+  - metric: 官方协议下的实时运行点（每 5 步重规划、250ms 预算）
+    value: 稳态 207.5ms、占空比 83%、闭环成功率 100%（20 轮）
+    baseline: 250ms 机器人时间预算
+  - metric: 保守工况（每 10 步重规划）
+    value: 282ms、占空比 56%、闭环成功率 100%（20 轮）
+    baseline: 500ms 机器人时间预算
+  - metric: 加速方案的精度代价（同口径各 20 轮）
+    value: 缓存/INT8 约 200ms 时成功率 75%；视觉池化 138.7ms 时 80%
+    baseline: 基线 100%
 achievements:
-  - G2 官方复跑 + G3 跨机桥接闭环 + G4 延迟分解/quality 轴/roofline 全收官
-  - 排除 weight-only INT4 路线（compute-bound 实测依据），为 G5 prefix 压缩定位靶子
-  - demo 页上线（rollout 视频 + 三线表 + 动态 SVG 管线图），论文式 REPORT/METHODOLOGY/PROBLEMS
+  - 复现成功率与官方持平，延迟分解、采样步数质量轴、roofline 三项分析全部闭环
+  - 复现并验证 INT8 量化加速路径：预测 1.37 倍、实测 1.39 倍，单次推理 487.7ms→128.6ms
+  - 建立「延迟-成功率」同口径前沿与部署选型准则（保精度调速优先调度层，量化/缓存限容错场景）
+  - 完成量化精度归因（校准无关、固有误差），把一条误导性的优化方向排除
+  - demo 页上线（rollout 视频 + 三线表 + 动态管线图），论文式技术报告 / 方法 / 问题记录齐全
 interviewHighlights:
-  - 「撞墙-测量-诚实结论」完整样本：两堵墙都有对照实验与置信区间
-  - 编排层视角：replan_steps/num_steps 是零模型改动的部署旋钮
+  - 「预测-验证」闭环：roofline 事前判断量化路线，工业实现与自测加速比吻合（1.37 vs 1.39）
+  - 测量口径敏感：同一系统在三种口径下 207.5/274/407ms，能定位口径伪影
+  - 负结果管理：缓存门控、INT8、校准三条路被系统性证否，仍能给出可用操作点
   - 诚实边界：仿真闭环 + 真实边缘硬件，无物理机器人、无训练创新
 discussionTopics:
-  - VLA 边缘实时性的根本权衡（延迟 vs 观测新鲜度）
-  - roofline 如何指导量化路线取舍
-  - 官方 benchmark 协议里隐藏的工程假设
+  - VLA 边缘实时性的根本权衡（延迟 vs 观测新鲜度 vs 精度）
+  - roofline 如何指导量化路线取舍（为什么 weight-only 无效、W8A8 有效）
+  - 官方 benchmark 协议里隐藏的工程假设与评估伪影
